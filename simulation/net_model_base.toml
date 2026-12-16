@@ -1,0 +1,166 @@
+# Global parameters
+dt_ms = 0.01
+seed = 42
+MLI1_density_per_mm3 = 28000
+MLI2_density_per_mm3 = 10500
+# Linear density gradient along ML depth (y); dimensionless, +1 = 2x at pia, 0 at PCL relative to centre; 0 = uniform
+MLI1_density_y_slope = 0.0
+MLI2_density_y_slope = 0.0
+ML_x_um = 1000               # width
+ML_y_um = 200                # height
+ML_z_um = 150                # thickness
+ML_spacing_um = 10           # min spacing
+PC_spacing_um = 30           # grid spacing
+PC_stagger_factor = 6
+
+# Population parameters
+[pop.MLI1]
+# Cm_pF = 25
+# tau_ms = 8
+# vL_mV = -55
+# tau_rp_ms = 5
+tau_rp_ms_min = 2
+tau_rp_ms_max = 10
+DT_mV = 0.5
+vT_mV = -57
+vth_mV = 20
+vr_mV = -85
+tau_r_ms = 1
+vE_mV = 0
+vI_mV = -80
+ge0_nS = 0.3        # ~10% of gL (Cm/tau ~ 3.1 nS); keep ge0 >~ 2*sigma so clipping is rare
+sigma_ge_nS = 0.15
+tau_ge_ms = 1
+gi0_nS = 0.3        # match ge0: E and I channel noise share the same mean by default
+sigma_gi_nS = 0.15  # match sigma_ge: E and I channel noise share the same std by default
+tau_gi_ms = 1       # match tau_ge: fast jitter decorrelates spike timing (smooths xcorr)
+rx_um = 100
+ry_um = 100
+rz_um = 10
+ax_um = 100
+ay_um = 100
+az_um = 20
+
+[pop.MLI2]
+# Cm_pF = 25
+# tau_ms = 20
+# vL_mV = -60
+# tau_rp_ms = 5
+tau_rp_ms_min = 2
+tau_rp_ms_max = 10
+DT_mV = 0.5
+vT_mV = -60
+vth_mV = 20
+vr_mV = -70
+tau_r_ms = 1
+vE_mV = 0
+vI_mV = -80
+ge0_nS = 0.3        # ~10% of gL (Cm/tau ~ 3.1 nS); keep ge0 >~ 2*sigma so clipping is rare
+sigma_ge_nS = 0.15
+tau_ge_ms = 1
+gi0_nS = 0.3        # match ge0: E and I channel noise share the same mean by default
+sigma_gi_nS = 0.15  # match sigma_ge: E and I channel noise share the same std by default
+tau_gi_ms = 1       # match tau_ge: fast jitter decorrelates spike timing (smooths xcorr)
+rx_um = 100
+ry_um = 100
+rz_um = 10
+ax_um = 75
+ay_um = 75
+az_um = 20
+
+# Per-cell MLI biophysics, drawn at build time from these ranges. Unlike [pop.*], whose
+# entries are set straight onto the population, these parameterise draws in add_pops.
+[biophys.MLI1]
+Cm_pF_range = [20, 30]
+# tau_ms = Cm_pF * (Rm_GOhm_min + Rm_GOhm_slope * py_um / ML_y_um), using ms/pF ==
+# GOhm: the membrane resistance rises linearly with ML depth, from Rm_GOhm_min at
+# the PCL to Rm_GOhm_min + Rm_GOhm_slope at the pial surface.
+Rm_GOhm_min = 0.1
+Rm_GOhm_slope = 0.8
+# target_rate_Hz: lognormal draw, redrawn until it falls inside target_rate_Hz_bounds.
+# The mean and sigma below are passed through np.log1p to the underlying normal.
+target_rate_Hz_bounds = [1, 60]
+target_rate_Hz_mean = 25
+target_rate_Hz_sigma = 0.5
+
+[biophys.MLI2]
+Cm_pF_range = [30, 40]
+Rm_GOhm_range = [1, 2]  # tau_ms = Cm_pF * uniform(...); no depth dependence
+target_rate_Hz_bounds = [1, 30]
+target_rate_Hz_mean = 6
+target_rate_Hz_sigma = 1
+
+# Kinetics of the chemical MLI projections (MLI-MLI and MLI-PC). Currently the same for
+# all of them, all based on the MLI2-MLI1 median stats.
+[syn]
+# no data on this but this is probably too high based on the amount of inhibition
+tau_r_ms = 0.5
+# Carter and Regehr 2002 (1.9 ms, 34-35C) and unpublished slice data (3 ms, room
+# temperature), so we decrease it below either
+tau_d_ms = 1.9
+
+# Population properties
+[trace_vars]
+MLI1 = [
+    "v_mV",
+    "IGABA_pA",
+    "IAMPA_pA",
+    "Igap_pA",
+    # "g_GABA_nS",
+    # "g_AMPA_nS",
+    # "Ispon_pA",
+]
+MLI2 = [
+    "v_mV",
+    "IGABA_pA",
+    "IAMPA_pA",
+    # "g_GABA_nS",
+    # "g_AMPA_nS",
+    # "Ispon_pA",
+]
+PC = [
+    "v_mV",
+    "v_d_mV",
+    "IGABA_s_pA",
+    "IGABA_d_pA",
+    "IAMPA_d_pA",
+    # "g_Icap_pA",
+    "Ijunc_s_pA",
+]
+
+
+# Projection properties
+[max_nS]
+# The MLI-MLI conductances are computed by taking the mean conductances in Lackey et al. and rescaling by the maximum MLI2-MLI1 conductance seen in the histogram (1 nS).
+MLI1_MLI1_gap = 0.6
+MLI1_MLI1 = 0.2
+MLI1_MLI2 = 0.1
+MLI2_MLI1 = 1
+MLI2_MLI2 = 0.1
+MLI1_PC = 1
+# no MLI2_PC for now
+# the ephaptic projections are in units of pA
+# MLI1_PC_eph_l = -1
+# MLI1_PC_eph_r = 1
+
+[conn_prob] # now scaling this by the volume overlap
+# The maximum MLI-MLI probabilities are taken directly from Lackey et al.
+# Even when ignoring connections with weak weights, the max overall MLI-MLI prob is still higher than the chemical prob seen in Hausser et al. 2014, Fig 2 (blue).
+# There is a lot of wiggle room because of the uncertainties and multiple observed values here.
+# The MLI1-MLI1 electrical probability was scaled up to 1 to match the max prob seen in Hausser Fig 2 (red).
+MLI1_MLI1_gap = 1 # 0.66
+MLI1_MLI1 = 0.4
+MLI1_MLI2 = 0.6   # from Lackey et al. 2024 (see text)
+MLI2_MLI1 = 0.8
+MLI2_MLI2 = 0.5
+MLI1_PC_s = 0.95
+MLI1_PC_d = 0.95
+
+[delay_ms]
+MLI2_MLI1 = 1.25
+MLI1_MLI1 = 1.25
+MLI1_MLI1_gap = 0.6
+MLI1_MLI2 = 1.25
+MLI2_MLI2 = 1.25
+MLI1_PC_s = 1
+MLI1_PC_d = 1

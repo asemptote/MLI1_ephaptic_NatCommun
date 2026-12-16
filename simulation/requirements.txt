@@ -1,0 +1,23 @@
+# Simulation core
+ANNarchy==4.8.1
+Cython==3.0.11        # required by ANNarchy to compile its generated C++
+setuptools<81         # ANNarchy 4.8.1 imports pkg_resources, absent from Python 3.12+ venvs
+
+# Numerics and data
+numpy==2.1.3
+pandas==2.2.3
+scipy==1.14.1
+xarray==2026.4.0
+tomlkit==0.13.2
+
+# Plotting
+matplotlib==3.9.2
+seaborn==0.13.2
+
+# Utilities
+psutil==6.1.0
+tqdm==4.67.0
+
+# Optional GPU acceleration for fig6_export.py --cuda. Install the wheel matching
+# your CUDA version, e.g.:
+#   pip install cupy-cuda12x==13.3.0

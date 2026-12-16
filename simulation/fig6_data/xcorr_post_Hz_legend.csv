@@ -1,0 +1,7 @@
+group_var,level,mean_wave,sem_wave
+MLI1_Iext_pA,0,mean_0,sem_0
+MLI1_Iext_pA,1,mean_1,sem_1
+MLI1_Iext_pA,2,mean_2,sem_2
+MLI1_Iext_pA,4,mean_4,sem_4
+MLI1_Iext_pA,8,mean_8,sem_8
+MLI1_Iext_pA,16,mean_16,sem_16

@@ -1,0 +1,8 @@
+__pycache__/
+output/
+runs/
+annarchy/
+simulation/fig6_data/fig6_convolution.*
+triplets/results/*
+!triplets/results/slice_bothinhib_all.itx
+!triplets/results/slice_bothinhib_pairs.itx
